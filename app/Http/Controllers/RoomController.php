@@ -8,34 +8,37 @@ use App\Models\Room;
 class RoomController extends Controller
 {
     public function index(Request $request)
-    {
+{
+    $request->validate([
+        'check_in' => 'nullable|date|after_or_equal:today',
+        'check_out' => 'nullable|date|after:check_in',
+    ]);
 
-        $request->validate([
-            'check_in' => 'nullable|date|after_or_equal:today',
-            'check_out' => 'nullable|date|after:check_in',
-        ], [
-            'check_in.after_or_equal' => 'Дата заезда не может быть в прошлом.',
-            'check_out.after' => 'Дата выезда должна быть позже даты заезда.',
-        ]);
-        $rooms = Room::with('beds')->get();
+    $checkIn = $request->input('check_in');
+    $checkOut = $request->input('check_out');
 
-        $query = \App\Models\Room::with('beds');
+    $query = \App\Models\Room::query();
 
-        if ($request->filled('check_in') && $request->filled('check_out')) {
-            $checkIn = $request->check_in;
-            $checkOut = $request->check_out;
+    if ($checkIn && $checkOut) {
+        $query->whereHas('beds', function ($bedQuery) use ($checkIn, $checkOut) {
+            $bedQuery->whereDoesntHave('applications', function ($appQuery) use ($checkIn, $checkOut) {
+                $appQuery->whereIn('status', ['Новая', 'Подтверждена', 'Заселение'])
+                         ->where('check_in', '<', $checkOut)
+                         ->where('check_out', '>', $checkIn);
+            });
+        });
+    }
 
-            $query->whereHas('beds', function ($bedQuery) use ($checkIn, $checkOut) {
-                $bedQuery->whereDoesntHave('applications', function ($appQuery) use ($checkIn, $checkOut){
-                    $appQuery->whereIn('status', ['Новая', 'Подтверждена', 'Заселение'])
-                    ->where('check_in', '<', $checkOut)
-                    ->where('check_out', $checkIn);
-                });
+    $rooms = $query->with(['beds' => function ($query) use ($checkIn, $checkOut) {
+        if ($checkIn && $checkOut) {
+            $query->whereDoesntHave('applications', function ($appQuery) use ($checkIn, $checkOut) {
+                $appQuery->whereIn('status', ['Новая', 'Подтверждена', 'Заселение'])
+                         ->where('check_in', '<', $checkOut)
+                         ->where('check_out', '>', $checkIn);
             });
         }
+    }])->get();
 
-        $rooms = $query->get();
-
-        return view('rooms.index', compact('rooms'));
-    }
+    return view('rooms.index', compact('rooms'));
+}
 }

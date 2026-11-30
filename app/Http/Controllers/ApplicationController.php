@@ -88,11 +88,15 @@ class ApplicationController extends Controller
     {
         $request->validate([
             'bed_id' => 'required|exists:beds,id',
-            'check_in' => 'required|date',
-            'check_out' => 'required|date',
-            'card_number' => 'required|string|min:16',
-            'card_expiry' => 'required',
-            'card_cvc' => 'required',
+            'check_in' => 'required|date|after_or_equal:today',
+            'check_out' => 'required|date|after:check_in',
+            'card_number' => ['required', 'string', 'regex:/^[\d\s]{16,19}$/'],
+            'card_expiry' => ['required', 'string', 'regex:/^(0[1-9]|1[0-2])\/?([0-9]{2})$/'],
+            'card_cvc' => ['required', 'string', 'regex:/^\d{3}$/'],
+        ], [
+            'card_number.regex' => 'Номер карты должен содержать только цифры (от 16 до 19 символов).',
+            'card_expiry.regex' => 'Срок действия должен быть в формате ММ/ГГ.',
+            'card_cvc.regex' => 'CVC-код должен состоять из 3 цифр.',
         ]);
 
         Application::create([
