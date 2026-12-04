@@ -110,4 +110,18 @@ class ApplicationController extends Controller
 
         return redirect()->route('applications.index')->with('success', 'Оплата прошла успешно! Заявка подтверждена.');
     }
+
+    public function cancel(Application $application)
+    {
+        if ($application->user_id !== auth()->id()) {
+            abort(403, 'Вы не можете отменить чужую заявку.');
+        }
+
+        if (in_array($application->status, ['Новая', 'Подтверждена'])) {
+            $application->update(['status' => 'Отменена']);
+            return back()->with('success', 'Заявка №' . $application->id . ' успешно отменена.');
+        }
+
+        return back()->withErrors(['error' => 'Эту заявку нельзя отменить (статус: ' . $application->status . ').']);
+    }
 }

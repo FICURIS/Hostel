@@ -32,15 +32,14 @@
             <div class="app-actions">
                 @if($app->status === 'Заселение')
                     @if(\App\Models\Review::where('user_id', auth()->id())->exists())
-                        <p>Вы уже оставили отзыв. Спасибо!</p>
+                        <p style="color: #28a745; font-weight: bold;">Вы уже оставили отзыв. Спасибо!</p>
                     @else
                         <form action="{{ route('reviews.store') }}" method="POST">
                             @csrf
-                            <textarea name="text" rows="3" placeholder="Оставьте ваш отзыв о проживании" required minlength="10"></textarea>
-                            <button type="submit">Оставить отзыв</button>
+                            <textarea name="text" rows="3" placeholder="Оставьте ваш отзыв о проживании..." required minlength="10"></textarea>
+                            <button type="submit" class="btn-book" style="width: auto; padding: 10px 20px;">Оставить отзыв</button>
                         </form>
                     @endif
-
                 @elseif($app->status === 'Подтверждена')
                     <p>Вы можете оставить отзыв после заселения.</p>
                 @elseif($app->status === 'Новая')
@@ -49,6 +48,16 @@
                     <p>Заявка отменена</p>
                 @elseif($app->status === 'Завершена')
                     <p>Проживание завершено. Спасибо, что были у нас!</p>
+                @endif
+
+                @if(in_array($app->status, ['Новая', 'Подтверждена']))
+                    <form action="{{ route('applications.cancel', $app->id) }}" method="POST" style="margin-top: 15px;">
+                        @csrf
+                        @method('PATCH')
+                        <button class="cancel-btn" type="submit">
+                            Отменить заявку
+                        </button>
+                    </form>
                 @endif
             </div>
         </div>

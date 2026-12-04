@@ -104,6 +104,20 @@ a:active {
     display: inline;
 }
 
+.cancel-btn {
+    background: #dc3545 !important;
+    color: #fff !important;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cancel-btn:hover {
+    background-color: #9d2934 !important;
+}
+
 .link-btn {
     background: none;
     border: none;

@@ -20,9 +20,16 @@
             <div class="admin-card">
                 <h2>Заявка №{{ $app->id }}</h2>
 
-                <div class="app-details">
-                    <p><strong>Гость:</strong> {{ $app->user->name }}</p>
-                    <p><strong>Номер:</strong> {{ $app->bed->room->title ?? '—' }} (Место №{{ $app->bed->number ?? '—' }})</p>
+                    <div class="app-details">
+                    <p><strong>Гость:</strong> {{ $app->user->surname ?? '' }} {{ $app->user->name }} {{ $app->user->middlename ?? '' }}</p>
+                    
+                    <p><strong>Телефон:</strong> {{ $app->user->phone ?? 'Не указан' }}</p>
+                    <p><strong>Email:</strong> {{ $app->user->email ?? 'Не указан' }}</p>
+                    
+                    <p><strong>Номер:</strong> {{ $app->bed->room->title ?? '—' }}</p>
+                    
+                    <p><strong>Место:</strong> №{{ $app->bed->number ?? '—' }}</p>
+                    
                     <p><strong>Даты:</strong> {{ \Carbon\Carbon::parse($app->check_in)->format('d.m.Y') }} — {{ \Carbon\Carbon::parse($app->check_out)->format('d.m.Y') }}</p>
                     <p><strong>Оплата:</strong> {{ $app->payment_method ?? 'При заезде' }}</p>
                 </div>
