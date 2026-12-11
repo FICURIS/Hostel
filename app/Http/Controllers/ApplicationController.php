@@ -17,20 +17,26 @@ class ApplicationController extends Controller
     public function create(Request $request)
     {
         $bed = Bed::with('room')->findOrFail($request->query('bed_id'));
-
+        
         $checkIn = $request->query('check_in');
         $checkOut = $request->query('check_out');
 
-        $availableBeds = Bed::where('room_id', $bed->room_id)
-            ->whereDoesntHave('applications', function ($query) use ($checkIn, $checkOut) {
-                if ($checkIn && $checkOut) {
+        // Если обе даты переданы — фильтруем, иначе показываем ВСЕ места
+        if ($checkIn && $checkOut) {
+            $availableBeds = Bed::where('room_id', $bed->room_id)
+                ->whereDoesntHave('applications', function ($query) use ($checkIn, $checkOut) {
                     $query->whereIn('status', ['Новая', 'Подтверждена', 'Заселение'])
                           ->where('check_in', '<', $checkOut)
                           ->where('check_out', '>', $checkIn);
-                }
-            })
-            ->orderBy('number')
-            ->get();
+                })
+                ->orderBy('number')
+                ->get();
+        } else {
+            // Если дат нет, показываем все места этого номера
+            $availableBeds = Bed::where('room_id', $bed->room_id)
+                ->orderBy('number')
+                ->get();
+        }
 
         return view('applications.create', compact('bed', 'availableBeds', 'checkIn', 'checkOut'));
     }
@@ -123,5 +129,30 @@ class ApplicationController extends Controller
         }
 
         return back()->withErrors(['error' => 'Эту заявку нельзя отменить (статус: ' . $application->status . ').']);
+    }
+
+    public function getAvailableBeds(Request $request)
+    {
+        $roomId = $request->input('room_id');
+        $checkIn = $request->input('check_in');
+        $checkOut = $request->input('check_out');
+
+        // Если даты не переданы, возвращаем ВСЕ кровати этого номера
+        if (!$checkIn || !$checkOut) {
+            $beds = Bed::where('room_id', $roomId)->orderBy('number')->get();
+            return response()->json($beds);
+        }
+
+        // Если даты есть, фильтруем занятые
+        $beds = Bed::where('room_id', $roomId)
+            ->whereDoesntHave('applications', function ($query) use ($checkIn, $checkOut) {
+                $query->whereIn('status', ['Новая', 'Подтверждена', 'Заселение'])
+                      ->where('check_in', '<', $checkOut)
+                      ->where('check_out', '>', $checkIn);
+            })
+            ->orderBy('number')
+            ->get();
+
+        return response()->json($beds);
     }
 }

@@ -37,6 +37,8 @@ Route::middleware(['auth', \App\Http\Middleware\IsAdmin::class])->prefix('admin'
 
 Route::patch('/applications/{application}/cancel', [ApplicationController::class, 'cancel'])->name('applications.cancel');
 
+Route::get('/applications/get-available-beds', [ApplicationController::class, 'getAvailableBeds'])->name('applications.available-beds');
+
 
 
 Route::post('/logout', [BasicController::class, 'logout'])->name('logout');
