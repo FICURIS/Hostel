@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
                 'middlename'     => 'Администратор',
                 'email'    => 'admin@example.com',
                 'phone'    => '8(900)000-00-00',
-                'password' => 'password123',
+                'password' => '12345678',
                 'role_id'  => $adminRole->id,
         ]);
     }
